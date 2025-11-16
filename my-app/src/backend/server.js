@@ -53,11 +53,22 @@
   });
 
   app.post('/api/login', async (req, res) => {
-    const { email, password } = req.body; 
+    const { email, identifier, password } = req.body; 
     console.log('Received login request:', req.body);
 
+    const rawIdentifier = identifier || email || '';
+    const normalizedIdentifier = rawIdentifier.trim();
+    const guestUsername = 'Guest';
+    const guestPassword = 'Guest@123';
+
+    if (normalizedIdentifier.toLowerCase() === guestUsername.toLowerCase() && password === guestPassword) {
+      return res.status(200).json({ success: true, message: 'Login successful!' });
+    }
+
     try {
-      const user = await User.findOne({ email: email });
+      const user = await User.findOne({
+        $or: [{ email: normalizedIdentifier }, { username: normalizedIdentifier }],
+      });
 
       if (user) {
         const isPasswordValid = await bcrypt.compare(password, user.password);

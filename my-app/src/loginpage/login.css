@@ -117,3 +117,14 @@
   font-weight: bold;
   color: black;
 }
+
+.default-credentials {
+  text-align: center;
+  margin: 15px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.default-credentials strong {
+  color: #0a9396;
+}

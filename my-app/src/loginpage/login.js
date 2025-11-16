@@ -8,10 +8,14 @@ import FB from '../images/FFF.jpg';
 import X from '../images/XXX.jpg';
 import Sitting from '../images/SITTING.jpg';
 
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5000';
+const GUEST_USERNAME = 'Guest';
+const GUEST_PASSWORD = 'Guest@123';
+
 function LoginPage() {
   const navigate = useNavigate();
   const [loginData, setLoginData] = useState({   //HOOKS
-    email: '',
+    identifier: '',
     password: '',
   });
 
@@ -21,24 +25,32 @@ function LoginPage() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-  
+
+    const trimmedIdentifier = loginData.identifier.trim();
+
+    if (trimmedIdentifier.toLowerCase() === GUEST_USERNAME.toLowerCase() && loginData.password === GUEST_PASSWORD) {
+      navigate('/home');
+      return;
+    }
+
     try {
-      const response = await axios.post('http://localhost:5000/api/login', {
-        email: loginData.email,
+      const response = await axios.post(`${API_BASE_URL}/api/login`, {
+        identifier: trimmedIdentifier,
         password: loginData.password,
       });
-  
-      console.log('Login Response:', response); 
-  
+
       if (response.data.success) {
-       
         navigate('/home');
       } else {
         alert('Invalid credentials. Please try again.');
       }
     } catch (error) {
       console.error('Error during login:', error);
-      alert('Error during login. Please try again.');
+      const message =
+        error.code === 'ERR_NETWORK'
+          ? 'Unable to reach the login service. Ensure the backend is running or use the Guest credentials.'
+          : 'Error during login. Please try again.';
+      alert(message);
     }
   };
 
@@ -62,13 +74,14 @@ function LoginPage() {
           <h2>Login</h2>
           <form onSubmit={handleLogin}>
             <div className="unique-input-group">
-              <label htmlFor="unique-email">Email:</label>
+              <label htmlFor="unique-identifier">Username or Email:</label>
               <input
-                type="email"
-                id="unique-email"
-                name="email"
-                value={loginData.email}
+                type="text"
+                id="unique-identifier"
+                name="identifier"
+                value={loginData.identifier}
                 onChange={handleChange}
+                placeholder="Guest"
                 required
               />
             </div>
@@ -82,6 +95,10 @@ function LoginPage() {
                 onChange={handleChange}
                 required
               />
+            </div>
+            <div className="default-credentials">
+              <p>Default Username: <strong>Guest</strong></p>
+              <p>Default Password: <strong>Guest@123</strong></p>
             </div>
             <div className="unique-button-group">
               <button type="submit">Sign In</button>
